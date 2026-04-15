@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>쭈야의 공간</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #fafafa;
+      color: #262626;
+    }
+
+    .container {
+      max-width: 935px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 60px;
+      padding-bottom: 40px;
+      border-bottom: 1px solid #dbdbdb;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .profile-image img {
+      width: 180px;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid #ddd;
+    }
+
+    .profile-info h1 {
+      font-size: 28px;
+      margin: 0 0 15px 0;
+      font-weight: 400;
+    }
+
+    .profile-info p {
+      margin: 8px 0;
+      line-height: 1.5;
+    }
+
+    .highlight {
+      font-weight: bold;
+    }
+
+    .button {
+      display: inline-block;
+      margin-top: 15px;
+      padding: 10px 18px;
+      background-color: #0095f6;
+      color: white;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 40px;
+    }
+
+    .gallery img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      display: block;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .gallery img:hover {
+      transform: scale(1.02);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    .modal-content {
+      position: relative;
+      background: white;
+      border-radius: 18px;
+      max-width: 760px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-image-wrap {
+      position: relative;
+      background: #111;
+    }
+
+    .modal-image {
+      width: 100%;
+      max-height: 70vh;
+      object-fit: contain;
+      display: block;
+      background: #111;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      background: rgba(0, 0, 0, 0.5);
+      color: white;
+      border: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(0, 0, 0, 0.45);
+      color: white;
+      border: none;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    .prev-btn {
+      left: 14px;
+    }
+
+    .next-btn {
+      right: 14px;
+    }
+
+    .modal-text-area {
+      padding: 20px 22px 24px;
+    }
+
+    .modal-caption {
+      font-size: 17px;
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .like-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .like-btn {
+      border: none;
+      background: #ff4d6d;
+      color: white;
+      padding: 10px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .like-count {
+      font-size: 15px;
+      color: #555;
+    }
+
+    .comments-title {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+
+    .comment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .comment-empty {
+      color: #777;
+      font-size: 14px;
+    }
+
+    .comment-item {
+      padding: 10px 12px;
+      background: #f7f7f7;
+      border-radius: 10px;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .comment-delete {
+      border: none;
+      background: transparent;
+      color: #999;
+      cursor: pointer;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .comment-form {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .comment-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 10px 12px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+
+    .comment-submit {
+      border: none;
+      background: #262626;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 700px) {
+      .profile {
+        gap: 25px;
+      }
+
+      .profile-image img {
+        width: 120px;
+        height: 120px;
+      }
+
+      .profile-info h1 {
+        font-size: 22px;
+      }
+
+      .gallery {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .modal-content {
+        max-width: 95%;
+      }
+
+      .modal-caption {
+        font-size: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="profile">
+      <div class="profile-image">
+        <img src="zzoo.jpg" alt="프로필 사진">
+      </div>
+
+      <div class="profile-info">
+        <h1>jju_loves_jjang</h1>
+        <p>
+          <span class="highlight">게시물</span> 6
+          &nbsp;&nbsp;
+          <span class="highlight">팔로워</span> 999
+          &nbsp;&nbsp;
+          <span class="highlight">팔로잉</span> 1
+        </p>
+        <p class="highlight">쭈</p>
+        <p>쭈야가 처음 만든 홈페이지 ✿</p>
+        <p>사진, 감성, 기록</p>
+        <a href="#" class="button" onclick="showMessage()">팔로우</a>
+      </div>
+    </div>
+
+    <div class="gallery">
+      <img src="1.jpg" onclick="openModal(0)" alt="사진 1">
+      <img src="2.jpg" onclick="openModal(1)" alt="사진 2">
+      <img src="3.jpg" onclick="openModal(2)" alt="사진 3">
+      <img src="4.jpg" onclick="openModal(3)" alt="사진 4">
+      <img src="5.jpg" onclick="openModal(4)" alt="사진 5">
+      <img src="6.jpg" onclick="openModal(5)" alt="사진 6">
+    </div>
+  </div>
+
+  <div id="modal" class="modal" onclick="outsideClose(event)">
+    <div class="modal-content">
+      <div class="modal-image-wrap">
+        <button class="close-btn" onclick="closeModal()">✕</button>
+        <button class="nav-btn prev-btn" onclick="prevImage()">‹</button>
+        <img id="modalImg" class="modal-image" src="" alt="확대 이미지">
+        <button class="nav-btn next-btn" onclick="nextImage()">›</button>
+      </div>
+
+      <div class="modal-text-area">
+        <div id="modalText" class="modal-caption"></div>
+
+        <div class="like-row">
+          <button id="likeBtn" class="like-btn" onclick="toggleLike()">❤️ 좋아요</button>
+          <div id="likeCount" class="like-count"></div>
+        </div>
+
+        <h3 class="comments-title">댓글</h3>
+        <div id="commentList" class="comment-list"></div>
+
+        <div class="comment-form">
+          <input
+            id="commentInput"
+            class="comment-input"
+            type="text"
+            placeholder="댓글을 입력해줘"
+          >
+          <button class="comment-submit" onclick="addComment()">등록</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function showMessage() {
+      alert("짱우 사랑해❤️🫶🏻");
+    }
+
+    const defaultPhotos = [
+      {
+        src: "1.jpg",
+        text: "우리 짱우 너무 잘생겼지이🥰",
+        likes: 995,
+        liked: false,
+        comments: []
+      },
+      {
+        src: "2.jpg",
+        text: "이건 카페에서 찍은 거어!",
+        likes: 996,
+        liked: false,
+        comments: []
+      },
+      {
+        src: "3.jpg",
+        text: "우리 참 많이 닮은 것 같쭈요❤️",
+        likes: 997,
+        liked: false,
+        comments: []
+      },
+      {
+        src: "4.jpg",
+        text: "크리스마스때 짱우가 맛난거 마니 사줘찌이~😍",
+        likes: 998,
+        liked: false,
+        comments: []
+      },
+      {
+        src: "5.jpg",
+        text: "짱우의 예비신랑 선언!🥺",
+        likes: 999,
+        liked: false,
+        comments: []
+      },
+      {
+        src: "6.jpg",
+        text: "평생 행복하게 살자❤️",
+        likes: 100,
+        liked: false,
+        comments: []
+      }
+    ];
+
+    function loadPhotos() {
+      const saved = localStorage.getItem("jju_photos_data");
+      if (saved) {
+        return JSON.parse(saved);
+      }
+      return defaultPhotos;
+    }
+
+    let photos = loadPhotos();
+    let currentIndex = 0;
+
+    function savePhotos() {
+      localStorage.setItem("jju_photos_data", JSON.stringify(photos));
+    }
+
+    function openModal(index) {
+      currentIndex = index;
+      document.getElementById("modal").style.display = "flex";
+      renderModal();
+    }
+
+    function renderModal() {
+      const photo = photos[currentIndex];
+
+      document.getElementById("modalImg").src = photo.src;
+      document.getElementById("modalText").innerText = photo.text;
+      document.getElementById("likeCount").innerText = `좋아요 ${photo.likes}개`;
+
+      const likeBtn = document.getElementById("likeBtn");
+      likeBtn.innerText = photo.liked ? "💖 좋아요 취소" : "❤️ 좋아요";
+
+      renderComments();
+    }
+
+    function closeModal() {
+      document.getElementById("modal").style.display = "none";
+    }
+
+    function outsideClose(event) {
+      if (event.target.id === "modal") {
+        closeModal();
+      }
+    }
+
+    function prevImage() {
+      currentIndex = (currentIndex - 1 + photos.length) % photos.length;
+      renderModal();
+    }
+
+    function nextImage() {
+      currentIndex = (currentIndex + 1) % photos.length;
+      renderModal();
+    }
+
+    function toggleLike() {
+      const photo = photos[currentIndex];
+
+      if (photo.liked) {
+        photo.likes -= 1;
+        photo.liked = false;
+      } else {
+        photo.likes += 1;
+        photo.liked = true;
+      }
+
+      savePhotos();
+      renderModal();
+    }
+
+    function renderComments() {
+      const commentList = document.getElementById("commentList");
+      const photo = photos[currentIndex];
+
+      commentList.innerHTML = "";
+
+      if (!photo.comments || photo.comments.length === 0) {
+        commentList.innerHTML = '<div class="comment-empty">아직 댓글이 없쭈</div>';
+        return;
+      }
+
+      photo.comments.forEach((comment, index) => {
+        const item = document.createElement("div");
+        item.className = "comment-item";
+
+        item.innerHTML = `
+          <span>${comment}</span>
+          <button class="comment-delete" onclick="deleteComment(${index})">삭제</button>
+        `;
+
+        commentList.appendChild(item);
+      });
+    }
+
+    function addComment() {
+      const input = document.getElementById("commentInput");
+      const value = input.value.trim();
+
+      if (!value) return;
+
+      photos[currentIndex].comments.push(value);
+      input.value = "";
+      savePhotos();
+      renderComments();
+    }
+
+    function deleteComment(index) {
+      photos[currentIndex].comments.splice(index, 1);
+      savePhotos();
+      renderComments();
+    }
+
+    document.addEventListener("keydown", function(event) {
+      const modal = document.getElementById("modal");
+
+      if (modal.style.display === "flex") {
+        if (event.key === "Escape") {
+          closeModal();
+        } else if (event.key === "ArrowLeft") {
+          prevImage();
+        } else if (event.key === "ArrowRight") {
+          nextImage();
+        } else if (event.key === "Enter") {
+          const input = document.getElementById("commentInput");
+          if (document.activeElement === input) {
+            addComment();
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
